@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Client Call Self-Assessment</title>
+</head>
+<body>
+    <h2>Rate Your Client Call</h2>
+    <form id="ratingForm">
+        <label>Your Name:</label>
+        <input type="text" name="username" required><br><br>
+
+        <label>Week:</label>
+        <input type="text" name="week" required><br><br>
+
+        {% for item in ["Introduction", "Acknowledgment", "Day/Weekend/Life Small Talk", "Agenda Setting", "Empathy", "Compliment", "Clarity of Thoughts", "Closing Statements"] %}
+        <label>{{ item }}:</label>
+        <select name="ratings" required>
+            <option value="">Rate</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+        </select><br><br>
+        {% endfor %}
+
+        <label>Remarks:</label>
+        <input type="text" name="remarks"><br><br>
+
+        <button type="submit">Submit</button>
+    </form>
+
+    <script>
+        document.getElementById('ratingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const username = form.username.value;
+            const week = form.week.value;
+            const ratings = Array.from(form.querySelectorAll('select[name="ratings"]')).map(s => s.value);
+            const remarks = form.remarks.value;
+
+            fetch('/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, week, ratings, remarks })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === "success") alert("Rating submitted successfully!");
+                else alert("Submission failed.");
+            });
+        });
+    </script>
+</body>
+</html>
